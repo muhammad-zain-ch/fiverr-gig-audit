@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html>
+<body>
+  <input role="combobox" aria-label="Search for any service..." placeholder="Search for any service..." id="q" />
+  <ul data-testid="autocomplete-list" role="listbox" style="display:none">
+    <li role="option" data-suggestion-type="keyword"><span data-testid="suggestion-text">logo design</span></li>
+    <li role="option" data-suggestion-type="category"><span data-testid="suggestion-category">Graphics & Design</span></li>
+    <li role="option" data-suggestion-type="keyword"><span data-testid="suggestion-text">minimalist logo design</span></li>
+    <li role="option" data-suggestion-type="category"><span data-testid="suggestion-category">Logo Design</span></li>
+  </ul>
+  <script>
+    document.getElementById('q').addEventListener('input', function () {
+      document.querySelector('[data-testid="autocomplete-list"]').style.display = 'block';
+    });
+  </script>
+</body>
+</html>

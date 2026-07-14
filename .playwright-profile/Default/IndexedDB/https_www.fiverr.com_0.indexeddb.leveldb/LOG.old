@@ -1,0 +1,24 @@
+2026/07/14-09:57:03.097 2fedd Reusing MANIFEST /home/zain/Work/fiverr-niche-audit/.playwright-profile/Default/IndexedDB/https_www.fiverr.com_0.indexeddb.leveldb/MANIFEST-000001
+2026/07/14-09:57:03.097 2fedd Recovering log #30
+2026/07/14-09:57:03.097 2fedd Reusing old log /home/zain/Work/fiverr-niche-audit/.playwright-profile/Default/IndexedDB/https_www.fiverr.com_0.indexeddb.leveldb/000030.log 
+2026/07/14-09:57:04.360 2fedf Level-0 table #35: started
+2026/07/14-09:57:04.372 2fedf Level-0 table #35: 616 bytes OK
+2026/07/14-09:57:04.387 2fedf Delete type=0 #30
+2026/07/14-09:57:04.387 2fedc Manual compaction at level-0 from '\x00\x0c\x00\x00\x00' @ 72057594037927935 : 1 .. '\x00\x0d\x00\x00\x00' @ 0 : 0; will stop at '\x00\x0d\x00\x00\x05' @ 293 : 1
+2026/07/14-09:57:04.387 2fedc Compacting 1@0 + 1@1 files
+2026/07/14-09:57:04.393 2fedc Generated table #36@0: 54 keys, 1072 bytes
+2026/07/14-09:57:04.393 2fedc Compacted 1@0 + 1@1 files => 1072 bytes
+2026/07/14-09:57:04.396 2fedc compacted to: files[ 0 1 1 0 0 0 0 ]
+2026/07/14-09:57:04.396 2fedc Delete type=2 #35
+2026/07/14-09:57:04.396 2fedc Manual compaction at level-0 from '\x00\x0d\x00\x00\x05' @ 293 : 1 .. '\x00\x0d\x00\x00\x00' @ 0 : 0; will stop at (end)
+2026/07/14-09:57:04.396 2fedc Level-0 table #38: started
+2026/07/14-09:57:04.398 2fedc Level-0 table #38: 495 bytes OK
+2026/07/14-09:57:04.401 2fedc Delete type=0 #34
+2026/07/14-09:57:04.401 2fedc Delete type=2 #32
+2026/07/14-09:57:04.401 2fedc Manual compaction at level-0 from '\x00\x0d\x00\x00\x00' @ 72057594037927935 : 1 .. '\x00\x0e\x00\x00\x00' @ 0 : 0; will stop at '\x00\x0d\x00\x00\x05' @ 320 : 0
+2026/07/14-09:57:04.401 2fedc Compacting 1@0 + 1@1 files
+2026/07/14-09:57:04.403 2fedc Generated table #39@0: 52 keys, 1052 bytes
+2026/07/14-09:57:04.403 2fedc Compacted 1@0 + 1@1 files => 1052 bytes
+2026/07/14-09:57:04.405 2fedc compacted to: files[ 0 1 1 0 0 0 0 ]
+2026/07/14-09:57:04.406 2fedc Delete type=2 #38
+2026/07/14-09:57:04.406 2fedc Manual compaction at level-0 from '\x00\x0d\x00\x00\x05' @ 320 : 0 .. '\x00\x0e\x00\x00\x00' @ 0 : 0; will stop at (end)

@@ -1,0 +1,6 @@
+requests
+playwright
+playwright-stealth
+python-dotenv
+pydantic
+openpyxl

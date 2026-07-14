@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html>
+<body>
+  <input type="search" id="q" />
+  <ul data-testid="autocomplete-list" role="listbox" style="display:none">
+    <li role="option" data-suggestion-type="keyword"><span data-testid="suggestion-text">logo design</span></li>
+  </ul>
+  <script>
+    document.getElementById('q').addEventListener('input', function () {
+      document.querySelector('[data-testid="autocomplete-list"]').style.display = 'block';
+    });
+  </script>
+</body>
+</html>
