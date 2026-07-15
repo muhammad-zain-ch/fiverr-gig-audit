@@ -1,5 +1,6 @@
 requests
 playwright
+rebrowser-playwright
 playwright-stealth
 python-dotenv
 pydantic

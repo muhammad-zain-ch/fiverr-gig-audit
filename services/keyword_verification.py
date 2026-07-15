@@ -1,3 +1,5 @@
+import asyncio
+import random
 from dataclasses import dataclass, field
 
 from config.settings import Settings, load_settings
@@ -78,7 +80,17 @@ async def build_verification_plan(
     existing_by_normalized = {row["normalized_keyword"]: row for row in existing_rows}
     staged_normalized: set[str] = set()
 
-    for seed_query in seed_queries:
+    for index, seed_query in enumerate(seed_queries):
+        if index > 0:
+            # Randomized delay between requests to the same site lowers request
+            # velocity, which is one of the signals server-side bot detection
+            # (e.g. PerimeterX) uses to score an IP as automated. Does not fix
+            # an already-flagged IP, only avoids reinforcing the pattern.
+            delay = random.uniform(
+                settings.seed_query_delay_min_seconds, settings.seed_query_delay_max_seconds
+            )
+            await asyncio.sleep(delay)
+
         plan.seed_rows_processed += 1
         result: FiverrAutocompleteResult = await collect_fiverr_autocomplete(seed_query, settings=settings)
 

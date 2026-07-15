@@ -33,6 +33,11 @@ class Settings(BaseModel):
     playwright_proxy_server: str | None = None
     playwright_proxy_username: str | None = None
     playwright_proxy_password: str | None = None
+    playwright_proxy_pool: list[str] = Field(default_factory=list)
+    playwright_locale: str = "en-US"
+    playwright_timezone_id: str | None = None
+    seed_query_delay_min_seconds: float = 3.0
+    seed_query_delay_max_seconds: float = 8.0
 
 
 def _parse_bool(value: str) -> bool:
@@ -74,4 +79,13 @@ def load_settings() -> Settings:
         playwright_proxy_server=os.getenv("PLAYWRIGHT_PROXY_SERVER") or None,
         playwright_proxy_username=os.getenv("PLAYWRIGHT_PROXY_USERNAME") or None,
         playwright_proxy_password=os.getenv("PLAYWRIGHT_PROXY_PASSWORD") or None,
+        playwright_proxy_pool=[
+            server.strip()
+            for server in os.getenv("PLAYWRIGHT_PROXY_POOL", "").split(",")
+            if server.strip()
+        ],
+        playwright_locale=os.getenv("PLAYWRIGHT_LOCALE", "en-US"),
+        playwright_timezone_id=os.getenv("PLAYWRIGHT_TIMEZONE_ID") or None,
+        seed_query_delay_min_seconds=float(os.getenv("SEED_QUERY_DELAY_MIN_SECONDS", "3.0")),
+        seed_query_delay_max_seconds=float(os.getenv("SEED_QUERY_DELAY_MAX_SECONDS", "8.0")),
     )

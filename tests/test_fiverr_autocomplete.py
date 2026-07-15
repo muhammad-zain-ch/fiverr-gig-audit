@@ -4,7 +4,7 @@ import pytest
 
 from config.settings import Settings
 from models.keyword import FiverrAutocompleteResult
-from services.fiverr_autocomplete import collect_fiverr_autocomplete
+from services.fiverr_autocomplete import _select_proxy, collect_fiverr_autocomplete
 
 FIXTURES_DIR = Path(__file__).parent / "fixtures" / "fiverr_autocomplete"
 
@@ -39,6 +39,68 @@ def make_settings(
     )
 
 
+def test_select_proxy_returns_none_when_unconfigured(tmp_path):
+    settings = make_settings(fixture_url("normal_suggestions.html"), tmp_path / "debug")
+    assert _select_proxy(settings) is None
+
+
+def test_select_proxy_uses_single_server_with_shared_credentials(tmp_path):
+    settings = make_settings(fixture_url("normal_suggestions.html"), tmp_path / "debug")
+    settings = settings.model_copy(
+        update={
+            "playwright_proxy_server": "http://proxy.example.com:8080",
+            "playwright_proxy_username": "user1",
+            "playwright_proxy_password": "pass1",
+        }
+    )
+    assert _select_proxy(settings) == {
+        "server": "http://proxy.example.com:8080",
+        "username": "user1",
+        "password": "pass1",
+    }
+
+
+def test_select_proxy_picks_from_pool_with_embedded_credentials(tmp_path):
+    settings = make_settings(fixture_url("normal_suggestions.html"), tmp_path / "debug")
+    settings = settings.model_copy(
+        update={
+            "playwright_proxy_pool": ["http://proxy-a:8080::userA::passA"],
+        }
+    )
+    assert _select_proxy(settings) == {
+        "server": "http://proxy-a:8080",
+        "username": "userA",
+        "password": "passA",
+    }
+
+
+def test_select_proxy_pool_falls_back_to_shared_credentials(tmp_path):
+    settings = make_settings(fixture_url("normal_suggestions.html"), tmp_path / "debug")
+    settings = settings.model_copy(
+        update={
+            "playwright_proxy_pool": ["http://proxy-b:8080"],
+            "playwright_proxy_username": "shared_user",
+            "playwright_proxy_password": "shared_pass",
+        }
+    )
+    assert _select_proxy(settings) == {
+        "server": "http://proxy-b:8080",
+        "username": "shared_user",
+        "password": "shared_pass",
+    }
+
+
+def test_select_proxy_pool_takes_priority_over_single_server(tmp_path):
+    settings = make_settings(fixture_url("normal_suggestions.html"), tmp_path / "debug")
+    settings = settings.model_copy(
+        update={
+            "playwright_proxy_server": "http://should-not-be-used:8080",
+            "playwright_proxy_pool": ["http://proxy-c:8080"],
+        }
+    )
+    assert _select_proxy(settings)["server"] == "http://proxy-c:8080"
+
+
 async def test_playwright_headless_setting_is_passed_to_chromium_launch(mocker, tmp_path):
     settings = make_settings(fixture_url("normal_suggestions.html"), tmp_path / "debug")
     settings = settings.model_copy(update={"playwright_headless": False})
@@ -46,11 +108,14 @@ async def test_playwright_headless_setting_is_passed_to_chromium_launch(mocker, 
     fake_playwright_cm = mocker.AsyncMock()
     fake_playwright = mocker.AsyncMock()
     fake_playwright_cm.start.return_value = fake_playwright
-    mocker.patch("playwright.async_api.async_playwright", return_value=fake_playwright_cm)
+    mocker.patch("services.fiverr_autocomplete.async_playwright", return_value=fake_playwright_cm)
 
     await collect_fiverr_autocomplete("logo design", settings=settings)
 
-    fake_playwright.chromium.launch.assert_called_once_with(headless=False, proxy=None)
+    fake_playwright.chromium.launch.assert_called_once()
+    call_kwargs = fake_playwright.chromium.launch.call_args.kwargs
+    assert call_kwargs["headless"] is False
+    assert call_kwargs["proxy"] is None
 
 
 async def test_persistent_profile_mode_uses_launch_persistent_context(mocker, tmp_path):
@@ -68,7 +133,7 @@ async def test_persistent_profile_mode_uses_launch_persistent_context(mocker, tm
     fake_playwright_cm = mocker.AsyncMock()
     fake_playwright = mocker.AsyncMock()
     fake_playwright_cm.start.return_value = fake_playwright
-    mocker.patch("playwright.async_api.async_playwright", return_value=fake_playwright_cm)
+    mocker.patch("services.fiverr_autocomplete.async_playwright", return_value=fake_playwright_cm)
 
     await collect_fiverr_autocomplete("logo design", settings=settings)
 
@@ -87,7 +152,7 @@ async def test_non_persistent_mode_never_touches_launch_persistent_context(mocke
     fake_playwright_cm = mocker.AsyncMock()
     fake_playwright = mocker.AsyncMock()
     fake_playwright_cm.start.return_value = fake_playwright
-    mocker.patch("playwright.async_api.async_playwright", return_value=fake_playwright_cm)
+    mocker.patch("services.fiverr_autocomplete.async_playwright", return_value=fake_playwright_cm)
 
     await collect_fiverr_autocomplete("logo design", settings=settings)
 

@@ -19,6 +19,8 @@ def make_settings() -> Settings:
         workbook_path=Path("data/Fiverr_Niche_Audit_Workbook.xlsm"),
         workbook_keep_vba=True,
         workbook_backup_directory=Path("output/backups"),
+        seed_query_delay_min_seconds=0,
+        seed_query_delay_max_seconds=0,
     )
 
 
@@ -204,6 +206,26 @@ async def test_all_pending_reports_partial_status_when_one_seed_fails(mocker):
     assert plan.seed_statuses["good seed"] == "completed"
     assert len(plan.entries) == 1
     assert plan.entries[0].keyword == "claude code"
+
+
+async def test_delay_is_applied_between_seed_queries_but_not_before_first(mocker):
+    mock_workbook_reads(mocker, [])
+
+    async def fake_collect(seed_query, settings=None):
+        return FiverrAutocompleteResult(seed_query=seed_query, status="failed", warnings=[])
+
+    mocker.patch("services.keyword_verification.collect_fiverr_autocomplete", side_effect=fake_collect)
+    sleep_mock = mocker.patch("services.keyword_verification.asyncio.sleep", new_callable=mocker.AsyncMock)
+
+    settings = make_settings().model_copy(
+        update={"seed_query_delay_min_seconds": 3.0, "seed_query_delay_max_seconds": 8.0}
+    )
+    await build_verification_plan(["one", "two", "three"], settings=settings)
+
+    assert sleep_mock.await_count == 2
+    for call in sleep_mock.await_args_list:
+        (delay,) = call.args
+        assert 3.0 <= delay <= 8.0
 
 
 def test_select_seed_queries_all_pending_filters_verified_rows(mocker):
